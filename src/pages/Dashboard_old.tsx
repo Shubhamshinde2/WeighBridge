@@ -1,12 +1,10 @@
 import React from 'react';
 import { Scale, Truck, Users, BarChart3, LogOut, Settings } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
 import './Dashboard.css';
 
 const Dashboard: React.FC = () => {
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
 
   const stats = [
     {
@@ -38,7 +36,6 @@ const Dashboard: React.FC = () => {
   const handleLogout = () => {
     if (window.confirm('Are you sure you want to logout?')) {
       logout();
-      navigate('/login', { replace: true });
     }
   };
 

@@ -551,10 +551,11 @@
 /* Collapsed state user toggle */
 .collapsed-actions {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  flex-direction: column-reverse;
   align-items: center;
   position: relative;
+  margin-bottom: 16px;
+  gap: 18px; /* Add gap between theme and shield icons */
 }
 
 .user-toggle {
@@ -1044,7 +1045,6 @@
   background: var(--sidebar-border) !important;
   margin: 0.5rem 0 !important;
   width: 100% !important;
-  border: none !important;
 }
 
 /* Dark theme support for collapsed dropdown */
@@ -1073,4 +1073,72 @@
 
 [data-theme="dark"] .collapsed-actions .user-dropdown-menu.collapsed .menu-divider {
   background: #475569;
+}
+
+.collapsed-actions {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.collapsed-user-actions-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px; /* Reduced space between icons */
+  position: absolute;
+  bottom: 56px; /* stack above shield icon */
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--sidebar-bg);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  padding: 10px 0 6px 0;
+  z-index: 10;
+}
+
+.user-action-icon {
+  background: none;
+  border: none;
+  color: var(--sidebar-text);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  transition: background 0.2s, color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.user-action-icon:hover {
+  background: var(--sidebar-item-hover);
+  color: var(--sidebar-text-hover);
+}
+.logout-item.user-action-icon:hover {
+  color: #ef4444; /* Red color on hover for logout */
+  background: rgba(239,68,68,0.08);
+}
+.menu-divider {
+  width: 60%;
+  height: 1px;
+  background: var(--sidebar-border);
+  margin: 8px auto;
+}
+
+.theme-toggle.collapsed,
+.user-toggle.collapsed {
+  margin-bottom: 0;
+  margin-top: 0;
+  margin-left: 0;
+  margin-right: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  border-radius: 16px;
+  background: var(--sidebar-footer-bg);
+  padding: 12px;
+  transition: box-shadow 0.2s, background 0.2s;
+}
+
+.theme-toggle.collapsed.active {
+  border: 2px solid var(--sidebar-accent);
 }

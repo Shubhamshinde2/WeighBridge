@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   Scale, 
@@ -23,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import type { Theme } from '../../context/ThemeContext';
 import './Sidebar.css';
 
 interface SidebarProps {
@@ -44,6 +46,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   const navigate = useNavigate();
   const [showThemeDropdown, setShowThemeDropdown] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [showUserActions, setShowUserActions] = useState(false);
 
   const themeOptions = [
     { value: 'light' as const, label: 'Light', icon: Sun },
@@ -71,11 +74,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const handleLogout = () => {
-    // Clear auth state and redirect to login
     logout();
-    navigate('/login', { replace: true });
-    console.log(' User logged out' );
-    
   };
 
   const handleChangePassword = () => {
@@ -104,29 +103,29 @@ const Sidebar: React.FC<SidebarProps> = ({
   };
 
   // Close dropdowns when clicking outside
-  const handleUserMenuClick = (e: React.MouseEvent) => {
+  const handleUserMenuClick = (e: React.MouseEvent<HTMLElement>) => {
     e.stopPropagation();
     setShowUserMenu(!showUserMenu);
   };
 
-  // Handle clicks on menu items. Stop propagation on mousedown so the
-  // document-level 'mousedown' listener doesn't close the menu before
-  // the button's click handler runs.
-  const handleMenuItemClick = (e: React.MouseEvent, handler: () => void) => {
-    e.stopPropagation();
-    e.preventDefault();
+  const handleMenuItemClick = (handler: () => void) => {
     handler();
     setShowUserMenu(false);
   };
 
   // Close menu when clicking outside
-  React.useEffect(() => {
+  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (showUserMenu) {
-        setShowUserMenu(false);
-      }
-      if (showThemeDropdown) {
+      const target = event.target as HTMLElement;
+      
+      // Check if click is outside theme dropdown
+      if (showThemeDropdown && !target.closest('.theme-dropdown')) {
         setShowThemeDropdown(false);
+      }
+      
+      // Check if click is outside user menu
+      if (showUserMenu && !target.closest('.user-info') && !target.closest('.collapsed-actions')) {
+        setShowUserMenu(false);
       }
     };
 
@@ -135,6 +134,13 @@ const Sidebar: React.FC<SidebarProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [showUserMenu, showThemeDropdown]);
+
+  // Theme toggle logic for collapsed sidebar
+  const themeOrder: Theme[] = ['light', 'dark', 'auto'];
+  const nextTheme = () => {
+    const currentIdx = themeOrder.indexOf(theme);
+    setTheme(themeOrder[(currentIdx + 1) % themeOrder.length]);
+  };
 
   return (
     <div className={`sidebar ${isCollapsed ? 'collapsed' : ''} ${isMobile && mobileMenuOpen ? 'open' : ''}`}>
@@ -249,8 +255,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               <div className="user-dropdown-menu">
                 <button
                   className="user-menu-item"
-                  onMouseDown={(e) => e.stopPropagation()}
-                  onClick={(e) => handleMenuItemClick(e, handleProfile)}
+                  onClick={() => handleMenuItemClick(handleProfile)}
                 >
                   <User size={16} />
                   <span>My Profile</span>
@@ -258,8 +263,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 
                 <button
                   className="user-menu-item"
-                  onMouseDown={(e) => e.stopPropagation()}
-                  onClick={(e) => handleMenuItemClick(e, handleChangePassword)}
+                  onClick={() => handleMenuItemClick(handleChangePassword)}
                 >
                   <Key size={16} />
                   <span>Change Password</span>
@@ -267,8 +271,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 
                 <button
                   className="user-menu-item"
-                  onMouseDown={(e) => e.stopPropagation()}
-                  onClick={(e) => handleMenuItemClick(e, handleNotifications)}
+                  onClick={() => handleMenuItemClick(handleNotifications)}
                 >
                   <Bell size={16} />
                   <span>Notifications</span>
@@ -276,8 +279,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 
                 <button
                   className="user-menu-item"
-                  onMouseDown={(e) => e.stopPropagation()}
-                  onClick={(e) => handleMenuItemClick(e, handleHelp)}
+                  onClick={() => handleMenuItemClick(handleHelp)}
                 >
                   <HelpCircle size={16} />
                   <span>Help & Support</span>
@@ -287,8 +289,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 
                 <button
                   className="user-menu-item logout-item"
-                  onMouseDown={(e) => e.stopPropagation()}
-                  onClick={(e) => handleMenuItemClick(e, handleLogout)}
+                  onClick={() => handleMenuItemClick(handleLogout)}
                 >
                   <LogOut size={16} />
                   <span>Logout</span>
@@ -299,93 +300,58 @@ const Sidebar: React.FC<SidebarProps> = ({
             {/* Theme toggle for collapsed sidebar */}
             {isCollapsed && !isMobile && (
               <div className="collapsed-actions">
+                {/* User actions stack above shield icon */}
+                {showUserActions && (
+                  <div className="collapsed-user-actions-stack">
+                    <button className="user-action-icon" onClick={handleProfile} title="My Profile">
+                      <User size={20} />
+                    </button>
+                    <button className="user-action-icon" onClick={handleChangePassword} title="Change Password">
+                      <Key size={20} />
+                    </button>
+                    <button className="user-action-icon" onClick={handleNotifications} title="Notifications">
+                      <Bell size={20} />
+                    </button>
+                    <button className="user-action-icon" onClick={handleHelp} title="Help & Support">
+                      <HelpCircle size={20} />
+                    </button>
+                    <div className="menu-divider"></div>
+                    <button className="user-action-icon logout-item" onClick={handleLogout} title="Logout">
+                      <LogOut size={20} />
+                    </button>
+                  </div>
+                )}
+                <button
+                  className="user-toggle collapsed"
+                  onClick={() => setShowUserActions(!showUserActions)}
+                  title="User Actions"
+                >
+                  <Shield size={20} />
+                </button>
+                {/* Horizontal row of icons above shield when toggled */}
+                {showUserActions && (
+                  <div className="collapsed-user-actions-row">
+                    <button className="user-action-icon" onClick={handleNotifications} title="Notifications">
+                      <Bell size={18} />
+                    </button>
+                    <button className="user-action-icon" onClick={handleChangePassword} title="Change Password">
+                      <Key size={18} />
+                    </button>
+                    <button className="user-action-icon" onClick={handleProfile} title="My Profile">
+                      <User size={18} />
+                    </button>
+                    <button className="user-action-icon" onClick={handleLogout} title="Logout">
+                      <LogOut size={18} />
+                    </button>
+                  </div>
+                )}
                 <button
                   className="theme-toggle collapsed"
-                  onClick={() => setShowThemeDropdown(!showThemeDropdown)}
+                  onClick={nextTheme}
                   title={`Current theme: ${currentThemeOption.label}`}
                 >
                   {React.createElement(currentThemeOption.icon, { size: 18 })}
                 </button>
-                {showThemeDropdown && (
-                  <div className="theme-dropdown-menu collapsed">
-                    {themeOptions.map((option) => {
-                      const IconComponent = option.icon;
-                      return (
-                        <button
-                          key={option.value}
-                          className={`theme-option ${theme === option.value ? 'active' : ''}`}
-                          onClick={() => handleThemeChange(option.value)}
-                          title={option.label}
-                        >
-                          <IconComponent size={16} />
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-                
-                <button
-                  className="user-toggle collapsed"
-                  onClick={handleUserMenuClick}
-                  title="User Menu"
-                >
-                  <Shield size={18} />
-                </button>
-                {showUserMenu && (
-                  <div className="user-dropdown-menu collapsed">
-                    <button
-                      className="user-menu-item"
-                      onMouseDown={(e) => e.stopPropagation()}
-                      onClick={(e) => handleMenuItemClick(e, handleProfile)}
-                      title="My Profile"
-                    >
-                      <User size={20} />
-                      <span>My Profile</span>
-                    </button>
-                    
-                    <button
-                      className="user-menu-item"
-                      onMouseDown={(e) => e.stopPropagation()}
-                      onClick={(e) => handleMenuItemClick(e, handleChangePassword)}
-                      title="Change Password"
-                    >
-                      <Key size={20} />
-                      <span>Change Password</span>
-                    </button>
-                    
-                    <button
-                      className="user-menu-item"
-                      onMouseDown={(e) => e.stopPropagation()}
-                      onClick={(e) => handleMenuItemClick(e, handleNotifications)}
-                      title="Notifications"
-                    >
-                      <Bell size={20} />
-                      <span>Notifications</span>
-                    </button>
-                    
-                    <button
-                      className="user-menu-item"
-                      onMouseDown={(e) => e.stopPropagation()}
-                      onClick={(e) => handleMenuItemClick(e, handleHelp)}
-                      title="Help & Support"
-                    >
-                      <HelpCircle size={20} />
-                      <span>Help & Support</span>
-                    </button>
-                    
-                    <div className="menu-divider"></div>
-                    
-                    <button
-                      className="user-menu-item logout-item"
-                      onMouseDown={(e) => e.stopPropagation()}
-                      onClick={(e) => handleMenuItemClick(e, handleLogout)}
-                      title="Logout"
-                    >
-                      <LogOut size={20} />
-                      <span>Logout</span>
-                    </button>
-                  </div>
-                )}
               </div>
             )}
           </div>

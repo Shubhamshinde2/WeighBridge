@@ -52,6 +52,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', effectiveTheme);
     document.documentElement.className = effectiveTheme;
+    
+    // Also set a class on body for additional styling options
+    document.body.classList.remove('light', 'dark');
+    document.body.classList.add(effectiveTheme);
   }, [effectiveTheme]);
 
   const setTheme = (newTheme: Theme) => {

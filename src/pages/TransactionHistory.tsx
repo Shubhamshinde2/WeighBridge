@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ArrowUpDown
 } from 'lucide-react';
+import './TransactionHistory.css';
 
 interface Transaction {
   id: string;
@@ -96,39 +97,56 @@ const TransactionHistory: React.FC = () => {
         </div>
         
         <div className="search-controls">
-          <div className="search-box">
-            <Search className="search-icon" size={16} />
-            <input 
-              type="text" 
-              placeholder="Search transactions..." 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+          <div className="search-left">
+            <div className="search-box">
+              <Search className="search-icon" size={16} />
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Search transactions..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                aria-label="Search transactions"
+              />
+            </div>
           </div>
-          <div className="control-buttons">
-            <select 
-              className="control-btn"
+
+          <div className="search-right">
+            <select
+              className="form-control"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label="Filter by status"
             >
               <option value="all">All Status</option>
               <option value="completed">Completed</option>
               <option value="entry">Entry</option>
               <option value="exit">Exit</option>
             </select>
-            <input 
-              type="date" 
-              className="control-btn"
+
+            <input
+              type="text"
+              className="form-control date-input"
+              placeholder="dd-mm-yyyy"
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
+              aria-label="Filter by date (dd-mm-yyyy)"
             />
-            <button className="control-btn">
+
+            <button
+              className="btn btn-secondary"
+              onClick={() => {
+                /* placeholder refresh */
+              }}
+              aria-label="Refresh"
+            >
               <RefreshCw size={16} />
-              Refresh
+              <span style={{ marginLeft: 8 }}>Refresh</span>
             </button>
-            <button className="control-btn primary">
+
+            <button className="btn btn-primary" aria-label="Export">
               <Download size={16} />
-              Export
+              <span style={{ marginLeft: 8 }}>Export</span>
             </button>
           </div>
         </div>
